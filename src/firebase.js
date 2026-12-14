@@ -9,4 +9,5 @@ export const firebaseConfigurado = Boolean(firebaseConfig.apiKey && firebaseConf
 export const app = firebaseConfigurado ? initializeApp(firebaseConfig) : null;
 export const auth = app ? getAuth(app) : null;
 export const db = app ? getFirestore(app) : null;
+auth && auth.useDeviceLanguage();
 export const provedorGoogle = new GoogleAuthProvider();

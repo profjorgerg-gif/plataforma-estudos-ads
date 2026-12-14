@@ -21,7 +21,10 @@ export default function App() {
 
   useEffect(() => {
     if (modoLocal) return;
-    return onAuthStateChanged(auth, async (u) => {
+    // Se o login não responder em 10 s (bloqueador do navegador, rede), mostra a tela de entrada mesmo assim.
+    const espera = setTimeout(() => setVerificando(false), 10000);
+    const parar = onAuthStateChanged(auth, async (u) => {
+      clearTimeout(espera);
       if (u && !permitido(u)) {
         setErro(`A conta ${u.email} não tem acesso a esta plataforma.`);
         await signOut(auth);
@@ -30,7 +33,8 @@ export default function App() {
         setUsuario(u);
       }
       setVerificando(false);
-    });
+    }, (e) => { setErro("Erro no login: " + e.message); setVerificando(false); });
+    return () => { clearTimeout(espera); parar(); };
   }, [modoLocal]);
 
   const entrar = async () => {
@@ -38,12 +42,14 @@ export default function App() {
     try {
       await signInWithPopup(auth, provedorGoogle);
     } catch (e) {
-      if (e.code !== "auth/popup-closed-by-user") setErro("Não foi possível entrar. Tente de novo.");
+      if (e.code === "auth/popup-blocked") setErro("O navegador bloqueou a janela de login. Permita pop-ups para este site e tente de novo.");
+      else if (e.code === "auth/unauthorized-domain") setErro("Este endereço ainda não está nos domínios autorizados do Firebase (Authentication > Configurações).");
+      else if (e.code !== "auth/popup-closed-by-user") setErro(`Não foi possível entrar (${e.code || e.message}).`);
     }
   };
   const fechar = useCallback(() => setAberta(null), []);
 
-  if (verificando) return <div className="login"><div className="loginbox"><p>Carregando…</p></div></div>;
+  if (verificando) return <div className="login"><div className="loginbox"><p>Verificando o acesso…</p></div></div>;
   if (!modoLocal && !usuario) return <Login entrar={entrar} erro={erro} />;
 
   return (
