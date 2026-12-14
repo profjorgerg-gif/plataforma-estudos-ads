@@ -1,0 +1,23 @@
+rules_version = '2';
+
+// Regras da Plataforma de estudos ADS.
+// Só o e-mail autorizado entra, e cada usuário lê e grava apenas o próprio documento de progresso.
+// Cole este conteúdo em: Console do Firebase > Firestore Database > Regras > Publicar.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function autorizado() {
+      return request.auth != null
+        && request.auth.token.email == "SEU-EMAIL@gmail.com"
+        && request.auth.token.email_verified == true;
+    }
+
+    match /progresso/{uid} {
+      allow read, write: if autorizado() && request.auth.uid == uid;
+    }
+
+    // Tudo o mais fica fechado.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
