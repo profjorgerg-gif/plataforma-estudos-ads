@@ -9,7 +9,14 @@
     <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700&family=Red+Hat+Text:wght@400;500;600&family=Red+Hat+Mono:wght@400;500&display=swap" rel="stylesheet" />
   </head>
   <body>
-    <div id="root"><div style="min-height:100vh;display:grid;place-items:center;background:#070f26;color:#c5cee6;font:17px system-ui,sans-serif;padding:24px;text-align:center">Carregando a plataforma…</div></div>
+    <div id="root"><div style="min-height:100vh;display:grid;place-items:center;background:#070f26;color:#c5cee6;font:17px system-ui,sans-serif;padding:24px;text-align:center"><div id="aviso-carregando" style="max-width:560px;line-height:1.5">Carregando a plataforma…</div></div></div>
+    <script>
+      // Se o código da plataforma não rodar em 15 s (bloqueador do navegador, extensão), explica o que fazer.
+      setTimeout(function () {
+        var r = document.getElementById("aviso-carregando");
+        if (r) r.innerHTML = "A plataforma está demorando para abrir.<br><br>Se você usa Opera ou outro navegador com bloqueador de anúncios e rastreadores, desative a proteção para este site (ícone de escudo na barra de endereço) e recarregue com Ctrl + F5.<br>Também pode abrir no Edge ou no Chrome.";
+      }, 15000);
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
